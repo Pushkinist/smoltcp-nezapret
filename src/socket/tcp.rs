@@ -1417,6 +1417,8 @@ impl<'a> Socket<'a> {
             sack_ranges: [None, None, None],
             timestamp: None,
             payload: &[],
+            ece: false,
+            cwr: false,
         };
         let ip_reply_repr = IpRepr::new(
             ip_repr.dst_addr(),
@@ -2470,6 +2472,8 @@ impl<'a> Socket<'a> {
                 self.last_remote_tsval,
             ),
             payload: &[],
+            ece: false,
+            cwr: false,
         };
 
         let mut is_zero_window_probe = false;
@@ -2821,6 +2825,8 @@ mod test {
         sack_permitted: false,
         sack_ranges: [None, None, None],
         timestamp: None,
+        ece: false,
+        cwr: false,
         payload: &[],
     };
     const _RECV_IP_TEMPL: IpRepr = IpReprIpvX(IpvXRepr {
@@ -2842,6 +2848,8 @@ mod test {
         sack_permitted: false,
         sack_ranges: [None, None, None],
         timestamp: None,
+        ece: false,
+        cwr: false,
         payload: &[],
     };
 
@@ -3114,6 +3122,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -3485,6 +3495,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -4232,6 +4244,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -4262,6 +4276,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &send_buf[..],
                 ..SEND_TEMPL
             }
@@ -4322,6 +4338,8 @@ mod test {
                 TcpRepr {
                     seq_number: REMOTE_SEQ + 1 + offset,
                     ack_number: Some(LOCAL_SEQ + 1),
+                    ece: false,
+                    cwr: false,
                     payload: &segment,
                     ..SEND_TEMPL
                 }
@@ -4378,6 +4396,8 @@ mod test {
                 TcpRepr {
                     seq_number: REMOTE_SEQ + 1 + offset + 5000,
                     ack_number: Some(LOCAL_SEQ + 1),
+                    ece: false,
+                    cwr: false,
                     payload: &segment,
                     ..SEND_TEMPL
                 },
@@ -4423,6 +4443,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &segment,
                 ..SEND_TEMPL
             }
@@ -4450,6 +4472,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -4471,6 +4495,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1 + 6,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"foobar"[..],
                 ..RECV_TEMPL
             }]
@@ -4496,6 +4522,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -4506,6 +4534,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1 + 6,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"foobar"[..],
                 ..RECV_TEMPL
             }]
@@ -4527,6 +4557,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &data[0..16],
                 ..RECV_TEMPL
             }]
@@ -4544,6 +4576,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -4565,6 +4599,8 @@ mod test {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
                 window_len: 3,
+                ece: false,
+                cwr: false,
                 payload: &b"xyzxyz"[..],
                 ..SEND_TEMPL
             }
@@ -4598,6 +4634,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -4616,6 +4654,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -4637,6 +4677,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -4656,6 +4698,8 @@ mod test {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
                 control: TcpControl::Fin,
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -4682,6 +4726,8 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: local_seq_start + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abc"[..],
             ..RECV_TEMPL
         }));
@@ -4811,6 +4857,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: REMOTE_SEQ + 1 + 6,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"123456"[..],
                 ..SEND_TEMPL
             },
@@ -4826,6 +4874,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             },
@@ -4858,6 +4908,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1 + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -4944,6 +4996,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1, // correct seq
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..SEND_TEMPL
             }
@@ -5034,6 +5088,8 @@ mod test {
             Ok(TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             })
@@ -5057,6 +5113,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -5101,6 +5159,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1 + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -5247,6 +5307,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1 + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -5711,6 +5773,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1 + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -5740,6 +5804,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -5758,6 +5824,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -5785,6 +5853,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -5831,6 +5901,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             },
@@ -5850,6 +5922,8 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -5857,6 +5931,8 @@ mod test {
         recv!(s, time 2000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -5872,6 +5948,8 @@ mod test {
             control:    TcpControl::None,
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5879,6 +5957,8 @@ mod test {
             control:    TcpControl::Psh,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"012345"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5890,6 +5970,8 @@ mod test {
             control:    TcpControl::None,
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5897,6 +5979,8 @@ mod test {
             control:    TcpControl::Psh,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"012345"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5913,6 +5997,8 @@ mod test {
             control:    TcpControl::None,
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5920,6 +6006,8 @@ mod test {
             control:    TcpControl::Psh,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"012345"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5935,6 +6023,8 @@ mod test {
             control:    TcpControl::Psh,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"012345"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5952,6 +6042,8 @@ mod test {
             control:    TcpControl::None,
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5959,6 +6051,8 @@ mod test {
             control:    TcpControl::Psh,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"012345"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5976,6 +6070,8 @@ mod test {
             control:    TcpControl::Psh,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"012345"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5992,6 +6088,8 @@ mod test {
             control:    TcpControl::None,
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }), exact);
@@ -5999,6 +6097,8 @@ mod test {
             control:    TcpControl::Fin,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"012345"[..],
             ..RECV_TEMPL
         }), exact);
@@ -6014,6 +6114,8 @@ mod test {
             control:    TcpControl::Fin,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"012345"[..],
             ..RECV_TEMPL
         }), exact);
@@ -6053,6 +6155,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -6067,6 +6171,8 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abc"[..],
             ..RECV_TEMPL
         }));
@@ -6085,6 +6191,8 @@ mod test {
         recv!(s, time 4000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abc"[..],
             ..RECV_TEMPL
         }));
@@ -6100,6 +6208,8 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -6112,6 +6222,8 @@ mod test {
         recv!(s, time 1010, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"123456"[..],
             ..RECV_TEMPL
         }));
@@ -6124,6 +6236,8 @@ mod test {
         recv!(s, time 1020, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"ABCDEF"[..],
             ..RECV_TEMPL
         }));
@@ -6137,24 +6251,32 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         })); // this one is dropped
         recv!(s, time 1005, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"123456"[..],
             ..RECV_TEMPL
         })); // this one is received
         recv!(s, time 1010, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"ABCDEF"[..],
             ..RECV_TEMPL
         })); // also dropped
         recv!(s, time 3000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         })); // retransmission
@@ -6166,6 +6288,8 @@ mod test {
         recv!(s, time 3010, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"ABCDEF"[..],
             ..RECV_TEMPL
         })); // retransmission of only unacknowledged data
@@ -6181,6 +6305,8 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1 + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -6193,6 +6319,8 @@ mod test {
         recv!(s, time 1010, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1 + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"123456"[..],
             ..RECV_TEMPL
         }));
@@ -6205,6 +6333,8 @@ mod test {
         recv!(s, time 1020, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6 + 6,
             ack_number: Some(REMOTE_SEQ + 1 + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"ABCDEF"[..],
             ..RECV_TEMPL
         }));
@@ -6221,6 +6351,8 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -6233,6 +6365,8 @@ mod test {
         recv!(s, time 1010, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"123456"[..],
             ..RECV_TEMPL
         }));
@@ -6246,6 +6380,8 @@ mod test {
             control:    TcpControl::Fin,
             seq_number: LOCAL_SEQ + 1 + 6 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"ABCDEF"[..],
             ..RECV_TEMPL
         }));
@@ -6270,24 +6406,32 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"xxxxxx"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1005, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"yyyyyy"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1010, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + (6 * 2),
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"wwwwww"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1015, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + (6 * 3),
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"zzzzzz"[..],
             ..RECV_TEMPL
         }));
@@ -6316,6 +6460,8 @@ mod test {
         recv!(s, time 1100, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"xxxxxx"[..],
             ..RECV_TEMPL
         }));
@@ -6323,18 +6469,24 @@ mod test {
         recv!(s, time 1105, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"yyyyyy"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1110, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + (6 * 2),
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"wwwwww"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1115, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + (6 * 3),
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"zzzzzz"[..],
             ..RECV_TEMPL
         }));
@@ -6362,6 +6514,8 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abc"[..],
             ..RECV_TEMPL
         }));
@@ -6403,6 +6557,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"xxxxxx"[..],
                 ..SEND_TEMPL
             }
@@ -6432,6 +6588,8 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abc"[..],
             ..RECV_TEMPL
         }));
@@ -6516,24 +6674,32 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"xxxxxx"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1005, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"yyyyyy"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1010, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + (6 * 2),
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"wwwwww"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1015, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + (6 * 3),
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"zzzzzz"[..],
             ..RECV_TEMPL
         }));
@@ -6578,6 +6744,8 @@ mod test {
         recv!(s, time 0, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abc"[..],
             ..RECV_TEMPL
         }));
@@ -6631,6 +6799,8 @@ mod test {
         recv!(s, time 0, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abc"[..],
             ..RECV_TEMPL
         }));
@@ -6665,6 +6835,8 @@ mod test {
         recv!(s, time 0, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -6674,6 +6846,8 @@ mod test {
         recv!(s, time expected_retransmission_instant, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -6685,6 +6859,8 @@ mod test {
         recv!(s, time expected_retransmission_instant, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -6699,18 +6875,24 @@ mod test {
         recv!(s, time 0, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"aaaaaa"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 0, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"bbbbbb"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 0, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 12,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"cccccc"[..],
             ..RECV_TEMPL
         }));
@@ -6724,12 +6906,16 @@ mod test {
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"aaaaaa"[..],
             ..RECV_TEMPL
         }));
         recv!(s, time 1000, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"bbbbbb"[..],
             ..RECV_TEMPL
         }));
@@ -6891,6 +7077,8 @@ mod test {
             Ok(TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &[0; 1000][..],
                 ..RECV_TEMPL
             })
@@ -6910,6 +7098,8 @@ mod test {
                 control: TcpControl::Psh,
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &[0; 32],
                 ..SEND_TEMPL
             }
@@ -6923,6 +7113,8 @@ mod test {
                 control: TcpControl::Psh,
                 seq_number: REMOTE_SEQ + 33,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &[0; 1],
                 ..SEND_TEMPL
             }
@@ -6950,6 +7142,8 @@ mod test {
                 control: TcpControl::Psh,
                 seq_number: REMOTE_SEQ + 34,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &[0; 32],
                 ..SEND_TEMPL
             }
@@ -6974,6 +7168,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &[1, 2, 3, 4],
                 ..SEND_TEMPL
             }
@@ -7007,6 +7203,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 2),
+                ece: false,
+                cwr: false,
                 payload: &[1, 2, 3, 4],
                 ..SEND_TEMPL
             }
@@ -7045,6 +7243,8 @@ mod test {
             control:    TcpControl::None,
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }), exact);
@@ -7052,6 +7252,8 @@ mod test {
             control:    TcpControl::Psh,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"123456"[..],
             ..RECV_TEMPL
         }), exact);
@@ -7066,6 +7268,8 @@ mod test {
                 control: TcpControl::Psh,
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -7091,6 +7295,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -7109,6 +7315,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + 6,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"123456"[..],
                 ..SEND_TEMPL
             },
@@ -7133,6 +7341,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -7154,6 +7364,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + 6,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &[],
                 control: TcpControl::Fin,
                 ..SEND_TEMPL
@@ -7182,6 +7394,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -7231,6 +7445,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             }
@@ -7289,18 +7505,24 @@ mod test {
                 TcpRepr {
                     seq_number: LOCAL_SEQ + 1,
                     ack_number: Some(REMOTE_SEQ + 1),
+                    ece: false,
+                    cwr: false,
                     payload: &b"abcdef"[..],
                     ..RECV_TEMPL
                 },
                 TcpRepr {
                     seq_number: LOCAL_SEQ + 1 + 6,
                     ack_number: Some(REMOTE_SEQ + 1),
+                    ece: false,
+                    cwr: false,
                     payload: &b"123456"[..],
                     ..RECV_TEMPL
                 },
                 TcpRepr {
                     seq_number: LOCAL_SEQ + 1 + 6 + 6,
                     ack_number: Some(REMOTE_SEQ + 1),
+                    ece: false,
+                    cwr: false,
                     payload: &b"!@#$%^"[..],
                     ..RECV_TEMPL
                 }
@@ -7318,6 +7540,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -7351,6 +7575,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + 6,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"def"[..],
                 ..SEND_TEMPL
             },
@@ -7366,6 +7592,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + 3,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             },
@@ -7483,6 +7711,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..RECV_TEMPL
             }]
@@ -7505,6 +7735,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 2,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"bcdef1"[..],
                 ..RECV_TEMPL
             }]
@@ -7532,6 +7764,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..RECV_TEMPL
             }]
@@ -7554,6 +7788,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..RECV_TEMPL
             }]
@@ -7576,6 +7812,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..RECV_TEMPL
             }]
@@ -7603,6 +7841,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..RECV_TEMPL
             }]
@@ -7615,6 +7855,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..RECV_TEMPL
             }]
@@ -7643,6 +7885,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..RECV_TEMPL
             }]
@@ -7655,6 +7899,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..RECV_TEMPL
             }]
@@ -7681,6 +7927,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 2,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"b"[..],
                 ..RECV_TEMPL
             }]
@@ -7744,6 +7992,8 @@ mod test {
         recv!(s, time 255, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -7754,6 +8004,8 @@ mod test {
         recv!(s, time 1255, Ok(TcpRepr {
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }));
@@ -7778,6 +8030,8 @@ mod test {
         recv!(s, time 100, Ok(TcpRepr {
             seq_number: LOCAL_SEQ,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &[0],
             ..RECV_TEMPL
         }));
@@ -7798,6 +8052,8 @@ mod test {
         recv!(s, time 155, Ok(TcpRepr {
             seq_number: LOCAL_SEQ,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &[0],
             ..RECV_TEMPL
         }));
@@ -7903,6 +8159,8 @@ mod test {
         recv!(s, time 0, Ok(TcpRepr {
             seq_number: LOCAL_SEQ,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &[0],
             ..RECV_TEMPL
         }));
@@ -7915,6 +8173,8 @@ mod test {
         recv!(s, time 100, Ok(TcpRepr {
             seq_number: LOCAL_SEQ,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &[0],
             ..RECV_TEMPL
         }));
@@ -7927,6 +8187,8 @@ mod test {
         recv!(s, time 200, Ok(TcpRepr {
             seq_number: LOCAL_SEQ,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &[0],
             ..RECV_TEMPL
         }));
@@ -7944,6 +8206,8 @@ mod test {
         recv!(s, time 350, Ok(TcpRepr {
             seq_number: LOCAL_SEQ,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"\x00"[..],
             ..RECV_TEMPL
         }));
@@ -7991,6 +8255,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + 3,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"def"[..],
                 ..SEND_TEMPL
             },
@@ -8010,6 +8276,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..SEND_TEMPL
             },
@@ -8037,6 +8305,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8051,6 +8321,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + 3,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"defghi"[..],
                 ..SEND_TEMPL
             }
@@ -8077,6 +8349,8 @@ mod test {
             Ok(TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"yyyabc"[..],
                 ..RECV_TEMPL
             })
@@ -8086,6 +8360,8 @@ mod test {
             Ok(TcpRepr {
                 seq_number: LOCAL_SEQ + 1 + 6,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"def"[..],
                 ..RECV_TEMPL
             })
@@ -8105,6 +8381,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8126,6 +8404,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8148,6 +8428,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1 + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8169,6 +8451,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8179,6 +8463,8 @@ mod test {
                 control: TcpControl::Fin,
                 seq_number: REMOTE_SEQ + 1 + 6,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"ghi"[..],
                 ..SEND_TEMPL
             },
@@ -8221,6 +8507,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8250,6 +8538,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8259,6 +8549,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + 6,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"ghi"[..],
                 ..SEND_TEMPL
             },
@@ -8299,6 +8591,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8325,6 +8619,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8357,6 +8653,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..SEND_TEMPL
             }
@@ -8377,6 +8675,8 @@ mod test {
             Ok(TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1 + 3),
+                ece: false,
+                cwr: false,
                 payload: &b"xyz"[..],
                 ..RECV_TEMPL
             })
@@ -8392,6 +8692,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &[0; DEFAULT_MSS - 1],
                 ..SEND_TEMPL
             }
@@ -8405,6 +8707,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + (DEFAULT_MSS - 1),
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..SEND_TEMPL
             }
@@ -8418,6 +8722,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + DEFAULT_MSS,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..SEND_TEMPL
             }
@@ -8444,6 +8750,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &[0; DEFAULT_MSS],
                 ..SEND_TEMPL
             }
@@ -8457,6 +8765,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + DEFAULT_MSS,
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"a"[..],
                 ..SEND_TEMPL
             }
@@ -8467,6 +8777,8 @@ mod test {
             TcpRepr {
                 seq_number: REMOTE_SEQ + 1 + (DEFAULT_MSS + 1),
                 ack_number: Some(LOCAL_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"b"[..],
                 ..SEND_TEMPL
             }
@@ -8499,6 +8811,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 ..RECV_TEMPL
             }]
@@ -8511,6 +8825,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1 + 6,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"foobar"[..],
                 ..RECV_TEMPL
             }]
@@ -8523,6 +8839,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1 + 6 + 6,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"aaabbb"[..],
                 ..RECV_TEMPL
             }]
@@ -8544,6 +8862,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1 + 6 + 6 + 6,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"ccc"[..],
                 ..RECV_TEMPL
             }]
@@ -8561,6 +8881,8 @@ mod test {
             control:    TcpControl::None,
             seq_number: LOCAL_SEQ + 1,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"abcdef"[..],
             ..RECV_TEMPL
         }), exact);
@@ -8568,6 +8890,8 @@ mod test {
             control:    TcpControl::Fin,
             seq_number: LOCAL_SEQ + 1 + 6,
             ack_number: Some(REMOTE_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload:    &b"0"[..],
             ..RECV_TEMPL
         }), exact);
@@ -8607,6 +8931,8 @@ mod test {
         let tcp_repr = TcpRepr {
             seq_number: REMOTE_SEQ + 1,
             ack_number: Some(LOCAL_SEQ + 1),
+            ece: false,
+            cwr: false,
             payload: &b"abcdef"[..],
             ..SEND_TEMPL
         };
@@ -8714,6 +9040,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 timestamp: Some(TcpTimestampRepr::new(1, 0)),
                 ..RECV_TEMPL
@@ -8737,6 +9065,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1 + 6,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"foobar"[..],
                 timestamp: Some(TcpTimestampRepr::new(1, 500)),
                 ..RECV_TEMPL
@@ -8876,6 +9206,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 timestamp: None,
                 ..RECV_TEMPL
@@ -8924,6 +9256,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abcdef"[..],
                 timestamp: None,
                 ..RECV_TEMPL
@@ -8946,6 +9280,8 @@ mod test {
             [TcpRepr {
                 seq_number: LOCAL_SEQ + 1,
                 ack_number: Some(REMOTE_SEQ + 1),
+                ece: false,
+                cwr: false,
                 payload: &b"abc"[..],
                 ..RECV_TEMPL
             }]

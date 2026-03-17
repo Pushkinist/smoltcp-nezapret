@@ -832,6 +832,11 @@ pub struct Repr<'a> {
     pub sack_ranges: [Option<(u32, u32)>; 3],
     pub timestamp: Option<TcpTimestampRepr>,
     pub payload: &'a [u8],
+    /// ECN: Explicit Congestion Notification Echo flag.
+    /// macOS 26 sets ECE+CWR on ALL outgoing SYN packets (ecn_setup_percentage=100).
+    pub ece: bool,
+    /// ECN: Congestion Window Reduced flag.
+    pub cwr: bool,
 }
 
 pub type TcpTimestampGenerator = fn() -> u32;
@@ -954,6 +959,8 @@ impl<'a> Repr<'a> {
             sack_ranges: sack_ranges,
             timestamp: timestamp,
             payload: packet.payload(),
+            ece: packet.ece(),
+            cwr: packet.cwr(),
         })
     }
 
@@ -964,16 +971,16 @@ impl<'a> Repr<'a> {
     pub fn header_len(&self) -> usize {
         let mut length = field::URGENT.end;
         if self.max_seg_size.is_some() {
-            length += 4
+            length += 4;  // MSS: 4 bytes
         }
         if self.window_scale.is_some() {
-            length += 3
-        }
-        if self.sack_permitted {
-            length += 2;
+            length += 1 + 3;  // NOP(1) + WScale(3) = 4 bytes (macOS order)
         }
         if self.timestamp.is_some() {
-            length += 10;
+            length += 2 + 10;  // NOP(1) + NOP(1) + Timestamp(10) = 12 bytes (macOS order)
+        }
+        if self.sack_permitted {
+            length += 2;  // SACKPermitted: 2 bytes (after Timestamp in macOS order)
         }
         let sack_range_len: usize = self
             .sack_ranges
@@ -1019,30 +1026,44 @@ impl<'a> Repr<'a> {
             Control::Rst => packet.set_rst(true),
         }
         packet.set_ack(self.ack_number.is_some());
+        // nezapret: set ECN flags (macOS 26 sets ECE+CWR on all SYN packets)
+        packet.set_ece(self.ece);
+        packet.set_cwr(self.cwr);
         {
+            // nezapret: TCP options emitted in macOS order for fingerprint matching.
+            // macOS order: MSS, NOP, WScale, NOP, NOP, Timestamp, SACKPermitted, EOL+pad
+            // Original smoltcp: MSS, WScale, SACKPermitted, Timestamp, EOL
+            // The NOP padding aligns options to 4-byte boundaries (macOS convention).
             let mut options = packet.options_mut();
             if let Some(value) = self.max_seg_size {
                 let tmp = options;
-                options = TcpOption::MaxSegmentSize(value).emit(tmp);
+                options = TcpOption::MaxSegmentSize(value).emit(tmp);  // 4 bytes
             }
             if let Some(value) = self.window_scale {
                 let tmp = options;
-                options = TcpOption::WindowScale(value).emit(tmp);
-            }
-            if self.sack_permitted {
+                options = TcpOption::NoOperation.emit(tmp);  // NOP before WScale (macOS)
                 let tmp = options;
-                options = TcpOption::SackPermitted.emit(tmp);
-            } else if self.ack_number.is_some() && self.sack_ranges.iter().any(|s| s.is_some()) {
-                let tmp = options;
-                options = TcpOption::SackRange(self.sack_ranges).emit(tmp);
+                options = TcpOption::WindowScale(value).emit(tmp);  // 3 bytes
             }
             if let Some(timestamp) = self.timestamp {
+                // NOP, NOP before Timestamp (macOS — aligns to 4-byte boundary)
+                let tmp = options;
+                options = TcpOption::NoOperation.emit(tmp);
+                let tmp = options;
+                options = TcpOption::NoOperation.emit(tmp);
                 let tmp = options;
                 options = TcpOption::TimeStamp {
                     tsval: timestamp.tsval,
                     tsecr: timestamp.tsecr,
                 }
-                .emit(tmp);
+                .emit(tmp);  // 10 bytes
+            }
+            if self.sack_permitted {
+                let tmp = options;
+                options = TcpOption::SackPermitted.emit(tmp);  // 2 bytes
+            } else if self.ack_number.is_some() && self.sack_ranges.iter().any(|s| s.is_some()) {
+                let tmp = options;
+                options = TcpOption::SackRange(self.sack_ranges).emit(tmp);
             }
 
             if !options.is_empty() {
@@ -1303,6 +1324,8 @@ mod test {
             sack_permitted: false,
             sack_ranges: [None, None, None],
             timestamp: None,
+            ece: false,
+            cwr: false,
             payload: &PAYLOAD_BYTES,
         }
     }
